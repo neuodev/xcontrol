@@ -10,7 +10,8 @@ import { RELOAD_MESSAGE, RELOAD_PORT } from "./src/watch";
 /**
  * Builds the unpacked extension into dist/, the folder Chrome loads ("Load unpacked"): the
  * popup (popup.html and its assets), the service worker as background.js, the name the manifest
- * gives it, and manifest.json and the icons, copied as they are.
+ * gives it, and manifest.json, the stylesheets injected into sites and the icons, copied as
+ * they are.
  *
  *   pnpm build  → `vite build`                        one build
  *   pnpm dev    → `vite build --watch --mode watch`   a build on every change, then a reload
@@ -76,22 +77,32 @@ function reloader(): Plugin {
 const ICON_SIZES = [16, 32, 48, 128];
 
 /**
- * Copies manifest.json and the icons into the build, at the paths the manifest names. Watched,
- * so `pnpm dev` rebuilds (and reloads) when manifest.json changes, a new permission included.
+ * The text files copied as they are, each at the path in the build the manifest names, by that
+ * path: the manifest itself, and the stylesheets injected into sites (`content_scripts`).
+ *
+ *   "youtube/shorts.css" → src/youtube/shorts.css copied to dist/youtube/shorts.css
+ */
+const SOURCE_BY_BUILD_PATH: Record<string, string> = {
+	"manifest.json": "manifest.json",
+	"youtube/shorts.css": "src/youtube/shorts.css",
+};
+
+/**
+ * Copies manifest.json, the injected stylesheets and the icons into the build, at the paths the
+ * manifest names. The text files are watched, so `pnpm dev` rebuilds (and reloads) when one
+ * changes: a new permission in the manifest, a new rule in a stylesheet.
  */
 function packaged(): Plugin {
 	const file = (name: string) => path.join(import.meta.dirname, name);
 	return {
 		name: "xcontrol-packaged",
 		buildStart() {
-			this.addWatchFile(file("manifest.json"));
+			for (const source of Object.values(SOURCE_BY_BUILD_PATH)) this.addWatchFile(file(source));
 		},
 		generateBundle() {
-			this.emitFile({
-				type: "asset",
-				fileName: "manifest.json",
-				source: readFileSync(file("manifest.json"), "utf8"),
-			});
+			for (const [fileName, source] of Object.entries(SOURCE_BY_BUILD_PATH)) {
+				this.emitFile({ type: "asset", fileName, source: readFileSync(file(source), "utf8") });
+			}
 			for (const size of ICON_SIZES) {
 				this.emitFile({
 					type: "asset",

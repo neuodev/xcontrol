@@ -1,0 +1,27 @@
+/* Hides YouTube Shorts wherever YouTube lists them, injected into every youtube.com page before
+   it draws (manifest.json, content_scripts), so they never flash in. Copied as it is into the
+   build (vite.config.ts, `packaged`): YouTube's markup, not ours, so no Tailwind here.
+
+   YouTube changes its markup often; each rule names what it matches, as found on the live site
+   in December 2026. A Short's link always starts with /shorts/, the surest sign there is. */
+
+/* The sidebar's Shorts entry, in the full sidebar and the narrow one: by its link where it has
+   one, by its English title, and by its icon's outline, the same in every language. */
+ytd-guide-entry-renderer:has(a[href^="/shorts"], a[title="Shorts"], path[d^="m13.467 1.19"]),
+ytd-mini-guide-entry-renderer:has(a[href^="/shorts"], a[title="Shorts"], path[d^="m13.467 1.19"]),
+/* The home page's Shorts shelf, and a single Short among its videos. */
+ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model),
+ytd-rich-shelf-renderer[is-shorts],
+ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+/* Search's Shorts shelf (a grid of Shorts), its older form, and a Short listed as a video. */
+grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+ytd-reel-shelf-renderer,
+ytd-video-renderer:has(a[href^="/shorts/"]),
+/* A Short anywhere else: its card, and a video card that links to one (the watch page's list). */
+ytm-shorts-lockup-view-model-v2,
+ytm-shorts-lockup-view-model,
+yt-lockup-view-model:has(a[href^="/shorts/"]) {
+	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before YouTube's own
+	   styles, so without it YouTube's rules for the same elements would show them again. */
+	display: none !important;
+}
