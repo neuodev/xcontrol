@@ -1,0 +1,33 @@
+# JS tooling
+node_modules/
+dist/
+dist-dev/
+coverage/
+*.tsbuildinfo
+
+# Environment files. Commit a `.env.example` instead.
+.env
+.env.*
+!.env.example
+
+# Editors, agent tooling and OS
+.idea/
+.zed/
+.playwright-mcp/
+.claude/launch.json
+.claude/worktrees/
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Scratch space
+tmp/
+*.tmp.*
