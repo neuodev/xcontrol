@@ -4,6 +4,8 @@ import { z } from "zod";
 const YouTubeSettingsSchema = z.strictObject({
 	/** Whether every thumbnail shows in grey rather than colour: experimental, so off until on. */
 	grayscale: z.boolean().default(false),
+	/** Whether a video's preview plays as the pointer rests on its thumbnail: off until on. */
+	previews: z.boolean().default(false),
 });
 
 /**
@@ -11,9 +13,9 @@ const YouTubeSettingsSchema = z.strictObject({
  * yet (a fresh install), and settings saved before a new one existed, both parse; anything else
  * (an unknown key, a wrong type) does not.
  *
- *   undefined                       → { youtube: { grayscale: false } }
- *   { youtube: { grayscale: true } } → { youtube: { grayscale: true } }
- *   { youtube: { grayscale: "on" } } → fails
+ *   undefined                        → { youtube: { grayscale: false, previews: false } }
+ *   { youtube: { grayscale: true } }  → { youtube: { grayscale: true, previews: false } }
+ *   { youtube: { grayscale: "on" } }  → fails
  */
 export const SettingsSchema = z
 	.strictObject({
@@ -28,9 +30,9 @@ export type Settings = z.infer<typeof SettingsSchema>;
  * nothing is saved, and when what is saved no longer fits the schema, so a broken or outdated
  * copy never leaves YouTube unhandled; the next save replaces it.
  *
- *   undefined                       → { youtube: { grayscale: false } }
- *   { youtube: { grayscale: true } } → { youtube: { grayscale: true } }
- *   "garbage"                       → { youtube: { grayscale: false } }
+ *   undefined                        → { youtube: { grayscale: false, previews: false } }
+ *   { youtube: { grayscale: true } }  → { youtube: { grayscale: true, previews: false } }
+ *   "garbage"                        → { youtube: { grayscale: false, previews: false } }
  */
 export function readSettings(stored: unknown): Settings {
 	const parsed = SettingsSchema.safeParse(stored);
