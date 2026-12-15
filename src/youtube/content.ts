@@ -1,10 +1,12 @@
 import type { Settings } from "@/settings/schema";
 import { loadSettings, watchSettings } from "@/settings/storage";
 import { hideShortsChips } from "@/youtube/chips";
+import { openVideosInTheater } from "@/youtube/theater";
 
 /**
  * The script Chrome runs in every youtube.com page as it starts loading (manifest.json,
- * content_scripts), beside the stylesheets that hide Shorts and grey thumbnails. Bundled into
+ * content_scripts), beside the stylesheets that hide Shorts and recommendations and grey
+ * thumbnails. Bundled into
  * one file of its own (vite.config.ts, `contentScripts`), as Chrome can't load a module here.
  */
 
@@ -33,4 +35,6 @@ async function followSettings(): Promise<void> {
 
 // The search's Shorts filter chip has nothing a stylesheet can match, so it is found here.
 hideShortsChips();
+// Every video opens in theater mode, with no recommendations beside it.
+openVideosInTheater();
 void followSettings();

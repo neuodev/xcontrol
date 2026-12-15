@@ -1,0 +1,15 @@
+/* Hides what YouTube recommends around a video, so a video ends where it ends: injected into
+   every youtube.com page and copied as it is into the build, like shorts.css. A playlist's
+   panel and a live stream's chat, which share the column beside the video, stay.
+
+   Each rule names what it matches, as found on the live site in December 2026. */
+
+/* The "up next" list beside the video, below it in theater mode (youtube/theater.ts). */
+ytd-watch-flexy #related,
+/* The grid of videos over the player once a video ends, and the cards over its last seconds. */
+.ytp-endscreen-content,
+.ytp-ce-element {
+	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before YouTube's own
+	   styles, so without it YouTube's rules for the same elements would show them again. */
+	display: none !important;
+}

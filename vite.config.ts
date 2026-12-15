@@ -87,6 +87,7 @@ const SOURCE_BY_BUILD_PATH: Record<string, string> = {
 	"manifest.json": "manifest.json",
 	"youtube/shorts.css": "src/youtube/shorts.css",
 	"youtube/thumbnails.css": "src/youtube/thumbnails.css",
+	"youtube/recommendations.css": "src/youtube/recommendations.css",
 };
 
 /**
