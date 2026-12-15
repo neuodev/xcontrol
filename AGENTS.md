@@ -129,6 +129,8 @@ package at the root, linted and formatted by Biome, built by Vite.
   (`feat(limits): block a site once its daily minutes are spent`; types `feat`, `fix`, `docs`,
   `refactor`, `perf`, `test`, `build`, `ci`, `chore`), scoped to the one area it stays in, else
   none; imperative, lower case, no period. Breaking: `!` and a `BREAKING CHANGE:` footer.
+- Never mention the agent that wrote the change: no `Co-Authored-By:` trailer, no "Generated
+  with" line, no agent or model name, in a commit message or anywhere else.
 - Commit only when the user says to commit (see Working in stages), never on your own.
 - No branches and no PRs: commit straight to `main`, and push it (`git push origin main`) once
   committed.
