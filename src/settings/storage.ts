@@ -16,13 +16,24 @@ export async function loadSettings(): Promise<Settings> {
 }
 
 /**
+ * Saves the user's settings, all of them at once, in place of what was saved; every page
+ * watching them (`watchSettings`) hears of it. Rejects when Chrome can't save them.
+ */
+export async function saveSettings(settings: Settings): Promise<void> {
+	await chrome.storage.sync.set({ [SETTINGS_KEY]: settings });
+}
+
+/**
  * Calls `onChange` with the new settings each time they are saved, from the popup or another
  * Chrome the user is signed in to, so what it governs follows at once, with no page reload.
+ * Returns the function that stops watching (a popup's component, as it unmounts).
  */
-export function watchSettings(onChange: (settings: Settings) => void): void {
-	chrome.storage.sync.onChanged.addListener((changes) => {
+export function watchSettings(onChange: (settings: Settings) => void): () => void {
+	const listener = (changes: Record<string, chrome.storage.StorageChange>) => {
 		const change = changes[SETTINGS_KEY];
 		if (change === undefined) return;
 		onChange(readSettings(change.newValue));
-	});
+	};
+	chrome.storage.sync.onChanged.addListener(listener);
+	return () => chrome.storage.sync.onChanged.removeListener(listener);
 }
