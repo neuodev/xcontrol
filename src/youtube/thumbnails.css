@@ -1,0 +1,22 @@
+/* Greys out every thumbnail on YouTube while the user has turned grayscale on: the script
+   (youtube/content.ts) sets `data-xcontrol-grayscale` on <html> then, and removes it when they
+   turn it off. Injected into every youtube.com page and copied as it is into the build, like
+   shorts.css.
+
+   Each rule names what it matches, as found on the live site in December 2026. */
+html[data-xcontrol-grayscale] :is(
+	/* A video's thumbnail in search's list and older lists. */
+	ytd-thumbnail,
+	/* A thumbnail in newer cards: home, the watch page's list, Shorts, playlists. */
+	yt-thumbnail-view-model,
+	/* A playlist's stacked thumbnail. */
+	ytd-playlist-thumbnail,
+	/* The muted preview that plays over a thumbnail on hover. */
+	ytd-video-preview,
+	/* The player's own: the still before a video starts, and the end screen's suggestions. */
+	.ytp-cued-thumbnail-overlay-image,
+	.ytp-videowall-still-image,
+	.ytp-ce-covering-image
+) {
+	filter: grayscale(1);
+}

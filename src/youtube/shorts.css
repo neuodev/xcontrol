@@ -20,7 +20,9 @@ ytd-video-renderer:has(a[href^="/shorts/"]),
 /* A Short anywhere else: its card, and a video card that links to one (the watch page's list). */
 ytm-shorts-lockup-view-model-v2,
 ytm-shorts-lockup-view-model,
-yt-lockup-view-model:has(a[href^="/shorts/"]) {
+yt-lockup-view-model:has(a[href^="/shorts/"]),
+/* Search's "Shorts" filter chip, which only a script can tell apart (youtube/chips.ts). */
+yt-chip-cloud-chip-renderer[data-xcontrol-shorts] {
 	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before YouTube's own
 	   styles, so without it YouTube's rules for the same elements would show them again. */
 	display: none !important;

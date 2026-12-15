@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { build } from "rolldown";
 import { defineConfig, type Plugin } from "vite";
 import { WebSocketServer } from "ws";
 
@@ -10,14 +11,14 @@ import { RELOAD_MESSAGE, RELOAD_PORT } from "./src/watch";
 /**
  * Builds the unpacked extension into dist/, the folder Chrome loads ("Load unpacked"): the
  * popup (popup.html and its assets), the service worker as background.js, the name the manifest
- * gives it, and manifest.json, the stylesheets injected into sites and the icons, copied as
- * they are.
+ * gives it, the scripts injected into sites, each bundled into one file, and manifest.json,
+ * the stylesheets injected into sites and the icons, copied as they are.
  *
  *   pnpm build  → `vite build`                        one build
  *   pnpm dev    → `vite build --watch --mode watch`   a build on every change, then a reload
  */
 export default defineConfig({
-	plugins: [react(), tailwindcss(), packaged(), reloader()],
+	plugins: [react(), tailwindcss(), packaged(), contentScripts(), reloader()],
 	resolve: {
 		alias: { "@": path.join(import.meta.dirname, "src") },
 	},
@@ -85,7 +86,56 @@ const ICON_SIZES = [16, 32, 48, 128];
 const SOURCE_BY_BUILD_PATH: Record<string, string> = {
 	"manifest.json": "manifest.json",
 	"youtube/shorts.css": "src/youtube/shorts.css",
+	"youtube/thumbnails.css": "src/youtube/thumbnails.css",
 };
+
+/**
+ * The scripts injected into sites (`content_scripts`), by the path in the build the manifest
+ * names: each bundled with all it imports into one file, as Chrome runs a content script as a
+ * classic script, never a module that can import another file.
+ */
+const CONTENT_SCRIPT_BY_BUILD_PATH: Record<string, string> = {
+	"youtube/content.js": "src/youtube/content.ts",
+};
+
+/**
+ * Bundles each content script on its own, beside the main build (rolldown, Vite's own
+ * bundler): the main build splits what its entries share into common files, which a content
+ * script could not import. Each one becomes a single self-running file (an IIFE), the `@/`
+ * imports resolved as everywhere else.
+ *
+ * Its own files are watched, so `pnpm dev` rebuilds (and reloads) when one changes; the
+ * packages it bundles (zod, xerror-js) are not, as they change only on install.
+ */
+function contentScripts(): Plugin {
+	const sources = path.join(import.meta.dirname, "src");
+	return {
+		name: "xcontrol-content-scripts",
+		async buildStart() {
+			for (const [fileName, source] of Object.entries(CONTENT_SCRIPT_BY_BUILD_PATH)) {
+				const bundle = await bundleScript(path.join(import.meta.dirname, source), sources);
+				for (const id of bundle.moduleIds) if (id.startsWith(sources)) this.addWatchFile(id);
+				this.emitFile({ type: "asset", fileName, source: bundle.code });
+			}
+		},
+	};
+}
+
+/**
+ * Bundles one script and all it imports into a single self-running file, unminified like the
+ * rest of the build. Returns its code and the files it was made from, to watch.
+ */
+async function bundleScript(entry: string, sources: string) {
+	const output = await build({
+		input: entry,
+		resolve: { alias: { "@": sources } },
+		output: { format: "iife", codeSplitting: false, minify: false },
+		write: false,
+	});
+	const chunk = output.output.at(0);
+	if (chunk?.type !== "chunk") throw new Error(`Bundling ${entry} made no script`);
+	return chunk;
+}
 
 /**
  * Copies manifest.json, the injected stylesheets and the icons into the build, at the paths the
