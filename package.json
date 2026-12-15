@@ -9,10 +9,11 @@
 	"scripts": {
 		"build": "tsc --noEmit && vite build",
 		"dev": "vite build --watch",
-		"typecheck": "tsc --noEmit",
-		"test": "vitest run --passWithNoTests",
+		"typecheck": "tsc --noEmit && pnpm --filter @xcontrol/scripts typecheck",
+		"test": "vitest run --passWithNoTests && pnpm --filter @xcontrol/scripts test",
 		"lint": "biome check .",
-		"format": "biome check --write ."
+		"format": "biome check --write .",
+		"release": "pnpm --filter @xcontrol/scripts release"
 	},
 	"dependencies": {
 		"@fontsource-variable/geist": "5.3.0",

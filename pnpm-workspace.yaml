@@ -1,3 +1,7 @@
+# The extension is the root package; scripts/ holds the tooling around it (AGENTS.md).
+packages:
+  - "scripts"
+
 # `pnpm add` saves exact versions instead of ^ ranges (see AGENTS.md).
 savePrefix: ""
 

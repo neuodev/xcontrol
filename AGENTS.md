@@ -15,8 +15,10 @@
 ## Project
 
 Xcontrol is a Chrome extension (MV3) that gives the user back control over their social media
-usage, for personal use by a few friends: one extension, one version, no store listing. One pnpm
-package at the root, linted and formatted by Biome, built by Vite.
+usage, for personal use by a few friends: one extension, one version, no store listing. A pnpm
+workspace, linted and formatted by Biome from the root: the extension is the root package, built
+by Vite; `scripts/` (`@xcontrol/scripts`) holds the tooling around it, TypeScript run by tsx
+(`pnpm release`), its pure rules tested beside it (`scripts/src/**/*.test.ts`).
 
 - Its UI (React, Vite, Tailwind) follows DESIGN.md; its service worker is `src/background.ts`.
 - `pnpm build` writes `dist`, loaded once from chrome://extensions → "Load unpacked";
@@ -105,6 +107,10 @@ package at the root, linted and formatted by Biome, built by Vite.
 - Only a watched build listens: `reloader` writes `import.meta.env.WATCHED` into the build,
   and `src/background.ts` starts `src/reload.ts` only when it is true, so `pnpm build`, the
   copy a friend loads, never tries to reach localhost.
+- Releases: `pnpm release` (`scripts/src/release.ts`) publishes `main` as pushed on GitHub as
+  `v<version>`, with notes from the commits' subjects (so write them for users) and
+  `xcontrol.zip`, built apart from `dist`. Run it only when the user asks; `--dry-run` publishes
+  nothing, to check it.
 
 ## Design
 
