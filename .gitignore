@@ -1,7 +1,6 @@
 # JS tooling
 node_modules/
 dist/
-dist-dev/
 coverage/
 *.tsbuildinfo
 

@@ -15,12 +15,12 @@
 ## Project
 
 Xcontrol is a Chrome extension (MV3) that gives the user back control over their social media
-usage. One pnpm package at the root, linted and formatted by Biome, built by Vite.
+usage, for personal use by a few friends: one extension, one version, no store listing. One pnpm
+package at the root, linted and formatted by Biome, built by Vite.
 
 - Its UI (React, Vite, Tailwind) follows DESIGN.md; its service worker is `src/background.ts`.
-- `pnpm build` writes `dist` (prod) and `dist-dev` (dev), each loaded once from
-  chrome://extensions → "Load unpacked". `pnpm dev` rebuilds the dev copy on every change, and
-  the dev copy reloads itself after each build (see Channels): no reload button to press.
+- `pnpm build` writes `dist`, loaded once from chrome://extensions → "Load unpacked";
+  `pnpm dev` rebuilds it on every change and it reloads itself (see Build and reload).
 - Pure rules (what counts as a visit, when a limit is reached) live apart from Chrome's APIs,
   in their own modules, so vitest tests them without a browser (`src/**/*.test.ts`); what needs
   Chrome is checked by loading the extension.
@@ -94,28 +94,25 @@ usage. One pnpm package at the root, linted and formatted by Biome, built by Vit
 - Classes varying by a prop or state are `cva` variants (`className={row({ open })}`), never a
   function, record, ternary or template string picking them; their type is `VariantProps`'.
 
-## Channels
+## Build and reload
 
-- Two copies of the extension live side by side in Chrome without touching: `prod`, built to
-  `dist`, and `dev`, built to `dist-dev` by `pnpm dev`. Each has its own name ("Xcontrol",
-  "Xcontrol Dev"), its own ID (fixed by its manifest `key`) and its own icons.
-- Every such value lives in one table, `src/channel.ts`, never as a literal. `manifest.json`
-  holds what both copies share (its `version` the one place it is written); the build completes
-  it for the channel (`src/manifest.ts`, `vite.config.ts`).
-- Hot reload: while `pnpm dev` watches, Vite's `reloader` plugin serves a WebSocket on
-  localhost at the dev channel's `reloadPort` and says "reload" after each build; the dev
-  service worker listens (`src/reload.ts`) and calls `chrome.runtime.reload()`. The prod copy
-  has no port and never listens.
+- One extension, built to `dist`: no channels, no dev copy. `manifest.json` is copied as it is,
+  its `version` the one place the version is written; bump it in every change you share.
+- Hot reload: `pnpm dev` (`vite build --watch`) builds the same `dist`, and while it watches,
+  Vite's `reloader` plugin serves a WebSocket on localhost at `RELOAD_PORT` and says "reload"
+  after each build. The service worker listens (`src/reload.ts`) and calls
+  `chrome.runtime.reload()`, so a change shows without pressing reload on its card.
+- Only a watched build listens: the plugin sets a build-time flag that `src/background.ts`
+  checks before starting `src/reload.ts`, so `pnpm build`, the copy a friend loads, never
+  tries to reach localhost.
 
 ## Design
 
 - All UI follows [DESIGN.md](DESIGN.md) (colours, typography, radii, spacing, components, do's
-  and don'ts), the design system Xsocial shares: its tokens, never ad-hoc values. Read it before
-  building or changing a screen.
+  and don'ts): its tokens, never ad-hoc values. Read it before building or changing a screen.
 - The tokens, Tailwind setup and primitives (`Button`, `Notice`, `Skeleton`, `Pill`, `Select`,
-  `Page`) live in `src/ui/`, mirroring `@xsocial/ui`; a new primitive goes there, not in a screen.
-- The X mark is the one Xsocial and Xhire share (`../xsocial/brand`): use `Logo` and `Mark`,
-  never a hand-drawn copy.
+  `Page`) live in `src/ui/`; a new primitive goes there, not in a screen.
+- The X mark lives in `brand/`: use `Logo` and `Mark`, never a hand-drawn copy.
 - Charts are Recharts' own, configured and styled, drawn by hand only where it can't.
 - An overlay taking focus (a dialog, a picker) dims what is behind it with the full `scrim`.
 - A page's one primary action is the labelled primary `Button`, its `icon` before its label
