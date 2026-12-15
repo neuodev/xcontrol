@@ -24,7 +24,6 @@ package at the root, linted and formatted by Biome, built by Vite.
 - Pure rules (what counts as a visit, when a limit is reached) live apart from Chrome's APIs,
   in their own modules, so vitest tests them without a browser (`src/**/*.test.ts`); what needs
   Chrome is checked by loading the extension.
-- The service worker logs only through `log()` (`src/log.ts`), never `console.*`.
 
 ## Code style
 
@@ -62,8 +61,9 @@ package at the root, linted and formatted by Biome, built by Vite.
 - Import local modules through `@/` with no extension: `@/config`, not `./config.js`.
 - A one-statement `if` is one line, braceless: `if (!value) throw new Error("API_URL must be set");`
 - No placeholder fallbacks (`?? ""`, `|| 0`) over a missing value: handle it, or return `null`.
-- Use `safe` (`@/safe`), never `try`/`catch`: one promise is `safe(save(row))`; a function only
-  for a block of statements, one handed in as a value, or a retry policy.
+- Use `safe` from `xerror-js`, never `try`/`catch`: one promise is `safe(save(row))`; a function
+  only for a block of statements, one handed in as a value, or a retry policy (`"3x/500ms/2/5s"`).
+  Read the Result by Rust's names: `isErr()`, `err()`, `unwrap()`, `expect("saving")`.
 - A condition never does the work it tests: an awaited or changing call goes into a `const` named
   for its answer (`const saved = await save(row); if (!saved) …`); a mere read stays inline.
 - Never cast (`as T`): parse unknown data (storage, messages, pages) with a strict zod schema
@@ -99,12 +99,12 @@ package at the root, linted and formatted by Biome, built by Vite.
 - One extension, built to `dist`: no channels, no dev copy. `manifest.json` is copied as it is,
   its `version` the one place the version is written; bump it in every change you share.
 - Hot reload: `pnpm dev` (`vite build --watch`) builds the same `dist`, and while it watches,
-  Vite's `reloader` plugin serves a WebSocket on localhost at `RELOAD_PORT` and says "reload"
+  Vite's `reloader` plugin serves a WebSocket on 127.0.0.1 at `RELOAD_PORT` and says "reload"
   after each build. The service worker listens (`src/reload.ts`) and calls
   `chrome.runtime.reload()`, so a change shows without pressing reload on its card.
-- Only a watched build listens: the plugin sets a build-time flag that `src/background.ts`
-  checks before starting `src/reload.ts`, so `pnpm build`, the copy a friend loads, never
-  tries to reach localhost.
+- Only a watched build listens: `reloader` writes `import.meta.env.WATCHED` into the build,
+  and `src/background.ts` starts `src/reload.ts` only when it is true, so `pnpm build`, the
+  copy a friend loads, never tries to reach localhost.
 
 ## Design
 

@@ -1,0 +1,9 @@
+# `pnpm add` saves exact versions instead of ^ ranges (see AGENTS.md).
+savePrefix: ""
+
+# esbuild places its platform binary during postinstall; Vite's JS API needs it.
+allowBuilds:
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@types/node@24.19.2'
