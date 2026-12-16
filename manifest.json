@@ -1,7 +1,7 @@
 {
 	"manifest_version": 3,
 	"name": "Xcontrol",
-	"version": "0.6.2",
+	"version": "0.7.0",
 	"description": "Take back your time from social media: hide the endless feeds, set daily limits, and open each site on purpose, not on reflex.",
 	"icons": {
 		"16": "icons/16.png",
@@ -26,6 +26,11 @@
 			"matches": ["*://*.youtube.com/*"],
 			"css": ["youtube/shorts.css", "youtube/thumbnails.css", "youtube/recommendations.css"],
 			"js": ["youtube/content.js"],
+			"run_at": "document_start"
+		},
+		{
+			"matches": ["*://*.facebook.com/*"],
+			"css": ["facebook/feeds.css"],
 			"run_at": "document_start"
 		}
 	],

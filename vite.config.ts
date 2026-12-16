@@ -88,6 +88,7 @@ const SOURCE_BY_BUILD_PATH: Record<string, string> = {
 	"youtube/shorts.css": "src/youtube/shorts.css",
 	"youtube/thumbnails.css": "src/youtube/thumbnails.css",
 	"youtube/recommendations.css": "src/youtube/recommendations.css",
+	"facebook/feeds.css": "src/facebook/feeds.css",
 };
 
 /**
