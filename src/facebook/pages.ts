@@ -14,7 +14,13 @@ const VIDEO_FEED_SEGMENT = "watch";
 const VIDEO_PARAMETER = "v";
 
 /**
- * Whether a URL is a Facebook page the user never sees: Reels, or the Video tab's feed.
+ * The first path segment of stories: a story (`/stories/<id>/`), or making one
+ * (`/stories/create/`).
+ */
+const STORIES_SEGMENT = "stories";
+
+/**
+ * Whether a URL is a Facebook page the user never sees: Reels, the Video tab's feed, or a story.
  *
  * Rules:
  * - The host is facebook.com or one of its subdomains (www.facebook.com, m.facebook.com), never
@@ -23,6 +29,7 @@ const VIDEO_PARAMETER = "v";
  *   merely starting the same (`/reelsfan`) is not Reels.
  * - The Video feed: the path starts with the `watch` segment, unless it names one video (`v`),
  *   which is how a video shared in the feed opens, and stays reachable.
+ * - Stories: the path starts with the `stories` segment.
  *
  * Examples:
  *
@@ -30,6 +37,7 @@ const VIDEO_PARAMETER = "v";
  *   https://www.facebook.com/reel/?s=tab                  → true
  *   https://www.facebook.com/zuck/reels/                  → true
  *   https://www.facebook.com/watch/?ref=tab               → true
+ *   https://www.facebook.com/stories/108374/UzpfSVNDOjE/  → true
  *   https://www.facebook.com/watch/?v=1234567890          → false
  *   https://www.facebook.com/reelsfan                     → false
  *   https://example.com/reel/1146615314655077             → false
@@ -37,6 +45,7 @@ const VIDEO_PARAMETER = "v";
 export function isBlockedPage(url: URL): boolean {
 	if (!isFacebookHost(url.hostname)) return false;
 	const segments = url.pathname.split("/");
+	if (segments.at(1) === STORIES_SEGMENT) return true;
 	return isReels(segments) || isVideoFeed({ segments, search: url.searchParams });
 }
 

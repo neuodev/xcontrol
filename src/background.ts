@@ -1,4 +1,4 @@
-import { redirectReelsAndVideos } from "@/facebook/redirect";
+import { redirectBlockedPages } from "@/facebook/redirect";
 import { reloadOnRebuild } from "@/reload";
 import { redirectShorts } from "@/youtube/redirect";
 
@@ -10,8 +10,8 @@ import { redirectShorts } from "@/youtube/redirect";
 
 // A tab landing on YouTube Shorts goes to YouTube's home page instead.
 redirectShorts();
-// A tab landing on Facebook's Reels or Video feed goes to Facebook's home page instead.
-redirectReelsAndVideos();
+// A tab landing on Facebook's Reels, Video feed or a story goes to Facebook's home page instead.
+redirectBlockedPages();
 
 // A build of `pnpm dev` reloads itself each time the watcher rebuilds it (reload.ts); the
 // copy `pnpm build` makes never checks.

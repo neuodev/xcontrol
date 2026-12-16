@@ -27,6 +27,12 @@ describe("isBlockedPage", () => {
 		expect(isBlockedAddress("https://www.facebook.com/watch/live/")).toBe(true);
 	});
 
+	it("is true for stories", () => {
+		expect(isBlockedAddress("https://www.facebook.com/stories/108374/UzpfSVNDOjE/")).toBe(true);
+		expect(isBlockedAddress("https://www.facebook.com/stories/create/")).toBe(true);
+		expect(isBlockedAddress("https://m.facebook.com/stories")).toBe(true);
+	});
+
 	it("is false for one video", () => {
 		expect(isBlockedAddress("https://www.facebook.com/watch/?v=1234567890")).toBe(false);
 		expect(isBlockedAddress("https://www.facebook.com/neuodev/videos/1234567890/")).toBe(false);
@@ -38,6 +44,7 @@ describe("isBlockedPage", () => {
 		expect(isBlockedAddress("https://www.facebook.com/reelsfan")).toBe(false);
 		expect(isBlockedAddress("https://www.facebook.com/watchmaker")).toBe(false);
 		expect(isBlockedAddress("https://www.facebook.com/search/top/?q=reel")).toBe(false);
+		expect(isBlockedAddress("https://www.facebook.com/storiesfan")).toBe(false);
 	});
 
 	it("is false for other sites", () => {
