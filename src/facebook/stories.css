@@ -1,21 +1,18 @@
 /* Hides Facebook's stories wherever they show, injected into every facebook.com page and copied
-   as it is into the build, like feeds.css. A story's link always holds /stories/ (a story,
-   `/stories/<id>/`, and "Create story", `/stories/create/`), in every language, so stories are
-   found by their links; a story page reached anyway is sent home (facebook/redirect.ts).
+   as it is into the build, like feeds.css; a story page reached anyway is sent home
+   (facebook/redirect.ts). A post's author with a story has their picture link to it
+   ("<name>, view story"): that post stays, and the link sends home.
 
-   The tray's own markup was not on the page saved in December 2026 (its data was, preloaded),
-   so these rules find it by its links rather than by markup seen on the live site. */
+   Each rule names what it matches, as found on the live site in December 2026. */
 
+/* The tray above the feed ("Create story", then a card per friend), which is a unit of the feed
+   (`data-virtualized`) like any post: the whole unit goes, so no gap is left. It is found by
+   the attribute Facebook gives the tray (`data-focus-target="stories_tray"`), the same in every
+   language, or else by its "Create story" card's link, which no post has. */
+[data-virtualized]:has([data-focus-target="stories_tray"], a[href^="/stories/create/"]),
+[data-focus-target="stories_tray"],
 /* A sidebar's entry for stories, as feeds.css hides Reels': an entry holding no other entry. */
-[role="navigation"] li:not(:has(li)):has(a[href*="/stories/"]),
-/* The tray above the feed: the largest block of the page's main column that holds a story's
-   link but neither the composer ("Create a post", a region) nor any of the feed's posts
-   (`data-virtualized`, or a loading `article`), so the tray goes whole and nothing else with
-   it. A post that merely links to a story, inside the feed, is left alone. */
-[role="main"]
-div:not([data-virtualized] *):has(a[href*="/stories/"]):not(
-	:has([role="region"], [data-virtualized], [role="article"])
-) {
+[role="navigation"] li:not(:has(li)):has(a[href*="/stories/"]) {
 	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before Facebook's own
 	   styles, so without it Facebook's rules for the same elements would show them again. */
 	display: none !important;
