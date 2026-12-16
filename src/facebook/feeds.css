@@ -1,6 +1,7 @@
 /* Hides every way into Facebook's Reels and Video feed, injected into every facebook.com page
-   before it draws (manifest.json, content_scripts), so they never flash in. Copied as it is
-   into the build (vite.config.ts, `packaged`): Facebook's markup, not ours, so no Tailwind here.
+   before it draws (manifest.json, content_scripts), so they never flash in, as are ads.css and
+   notifications.css. Copied as it is into the build (vite.config.ts, `packaged`): Facebook's
+   markup, not ours, so no Tailwind here.
 
    Facebook's class names are generated and change with each release, and its labels are in the
    user's language, so each rule matches by link: a reel's always holds /reel/, the Video feed's

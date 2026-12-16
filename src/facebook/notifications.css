@@ -1,0 +1,16 @@
+/* Hides the red count of unread notifications on the top bar's bell ("20+"), injected into
+   every facebook.com page and copied as it is into the build, like feeds.css. The bell stays,
+   and opens the notifications as ever; Messenger's count, beside it, stays too. The tab's
+   title carries the count as well, removed by a script (facebook/title.ts).
+
+   Each rule names what it matches, as found on the live site in December 2026. */
+
+/* The count is a second, hidden button laid over the bell's own: its sibling. The bell is told
+   apart by its icon's outline, the same in every language, as its label is in the user's. */
+[role="banner"]
+	:has(> [role="button"] path[d^="M3 9.5a9 9 0 1 1 18 0"])
+	> [role="button"][aria-hidden="true"] {
+	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before Facebook's own
+	   styles, so without it Facebook's rules for the same elements would show them again. */
+	display: none !important;
+}

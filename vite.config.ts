@@ -89,6 +89,8 @@ const SOURCE_BY_BUILD_PATH: Record<string, string> = {
 	"youtube/thumbnails.css": "src/youtube/thumbnails.css",
 	"youtube/recommendations.css": "src/youtube/recommendations.css",
 	"facebook/feeds.css": "src/facebook/feeds.css",
+	"facebook/ads.css": "src/facebook/ads.css",
+	"facebook/notifications.css": "src/facebook/notifications.css",
 };
 
 /**
@@ -98,6 +100,7 @@ const SOURCE_BY_BUILD_PATH: Record<string, string> = {
  */
 const CONTENT_SCRIPT_BY_BUILD_PATH: Record<string, string> = {
 	"youtube/content.js": "src/youtube/content.ts",
+	"facebook/content.js": "src/facebook/content.ts",
 };
 
 /**

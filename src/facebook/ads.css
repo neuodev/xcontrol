@@ -1,0 +1,16 @@
+/* Hides every ad on Facebook, injected into every facebook.com page and copied as it is into
+   the build, like feeds.css. Facebook writes "Sponsored" as a drawing, not text, and in the
+   user's language, so each ad is told apart by its links. Each rule names what it matches, as
+   found on the live site in December 2026. */
+
+/* A sponsored post in the feed. Where a post links to itself under its author's name (its
+   time, "a day ago"), an ad says "Sponsored": both links start with Facebook's tracking code
+   (`?__cft__[0]=…`), but only a post's goes on to say where it was clicked (`&__tn__=…`). */
+[data-virtualized]:has(a[target="_blank"][href^="?__cft__"]:not([href*="__tn__"])),
+/* The right column's "Sponsored" block: its ads link out with `attributionsrc`, which only an
+   ad's link carries (the browser's Attribution Reporting, for counting an ad's clicks). */
+[role="complementary"] section:has(a[attributionsrc]) {
+	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before Facebook's own
+	   styles, so without it Facebook's rules for the same elements would show them again. */
+	display: none !important;
+}
