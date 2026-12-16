@@ -133,6 +133,7 @@ const SOURCE_BY_BUILD_PATH: Record<string, string> = {
 const CONTENT_SCRIPT_BY_BUILD_PATH: Record<string, string> = {
 	"youtube/content.js": "src/youtube/content.ts",
 	"facebook/content.js": "src/facebook/content.ts",
+	"facebook/autoplay.js": "src/facebook/autoplay.ts",
 };
 
 /**
