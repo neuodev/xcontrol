@@ -1,12 +1,12 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { filter } from "remeda";
 import { build } from "rolldown";
 import { defineConfig, type Plugin } from "vite";
-import { WebSocketServer } from "ws";
 
-import { RELOAD_MESSAGE, RELOAD_PORT } from "./src/watch";
+import { BUILD_STAMP_FILE } from "./src/watch";
 
 /**
  * Builds the unpacked extension into dist/, the folder Chrome loads ("Load unpacked"): the
@@ -18,13 +18,16 @@ import { RELOAD_MESSAGE, RELOAD_PORT } from "./src/watch";
  *   pnpm dev    → `vite build --watch --mode watch`   a build on every change, then a reload
  */
 export default defineConfig({
-	plugins: [react(), tailwindcss(), packaged(), contentScripts(), reloader()],
+	plugins: [react(), tailwindcss(), packaged(), contentScripts(), watched(), stamped()],
 	resolve: {
 		alias: { "@": path.join(import.meta.dirname, "src") },
 	},
 	build: {
 		outDir: "dist",
-		emptyOutDir: true,
+		// Emptying dist first would leave the extension in Chrome without its files, its build
+		// stamp included, while the build runs: `stamped` removes what the build no longer has
+		// once it is written instead. A release, built apart, empties its own folder.
+		emptyOutDir: false,
 		// Chrome loads the files as they are; there is no server to need small downloads, and
 		// readable code is easier to debug in DevTools.
 		minify: false,
@@ -44,34 +47,62 @@ export default defineConfig({
 });
 
 /**
- * Tells the extension in Chrome to reload itself after each rebuild (src/reload.ts): while
- * `pnpm dev` watches, a WebSocket server on 127.0.0.1:RELOAD_PORT says "reload" to every
- * connected extension once the new files are written. Nothing for a one-off `pnpm build`.
+ * Writes into the built code whether it is watched, as `import.meta.env.WATCHED`, read by
+ * background.ts to reload itself after each rebuild (src/reload.ts): `--watch` is a fact of
+ * the build, which the code can't see otherwise. Its `config` hook gets the config file merged
+ * with the command line, so `--watch` shows there.
  *
- * It also writes into the built code whether it is watched, as `import.meta.env.WATCHED`, read
- * by background.ts: `--watch` is a fact of the build, which the code can't see otherwise. Its
- * `config` hook gets the config file merged with the command line, so `--watch` shows there.
- *
- *   vite build --watch → import.meta.env.WATCHED is true, and the extension listens
- *   vite build         → false, and the listening code is dropped from the build
+ *   vite build --watch → import.meta.env.WATCHED is true, and the extension checks for rebuilds
+ *   vite build         → false, and the checking code is dropped from the build
  */
-function reloader(): Plugin {
-	let server: WebSocketServer | null = null;
+function watched(): Plugin {
 	return {
-		name: "xcontrol-reloader",
+		name: "xcontrol-watched",
 		config(config) {
 			// `--watch` sets `build.watch` to its options, `{}` at least; else it is unset or null.
-			const watched = Boolean(config.build?.watch);
-			return { define: { "import.meta.env.WATCHED": JSON.stringify(watched) } };
-		},
-		configResolved(config) {
-			if (config.build.watch === null || server !== null) return;
-			server = new WebSocketServer({ host: "127.0.0.1", port: RELOAD_PORT });
-		},
-		writeBundle() {
-			for (const client of server?.clients ?? []) client.send(RELOAD_MESSAGE);
+			const watching = Boolean(config.build?.watch);
+			return { define: { "import.meta.env.WATCHED": JSON.stringify(watching) } };
 		},
 	};
+}
+
+/**
+ * Finishes each build once all its files are written, in order:
+ * 1. removes every file in the output the build no longer has (an old popup chunk, a dropped
+ *    stylesheet), as dist is never emptied first (`emptyOutDir`);
+ * 2. writes a new stamp, the time, into BUILD_STAMP_FILE, which a watched extension reads to
+ *    reload itself (src/reload.ts). It is written beside it and renamed over it, in one step,
+ *    so a read finds the old stamp or the new one, never none or half of one.
+ *
+ * Every build writes it, so `pnpm build` over a watched copy reloads it into the one that
+ * never checks. The project has no `public/` folder, whose files would be removed in step 1.
+ */
+function stamped(): Plugin {
+	return {
+		name: "xcontrol-stamped",
+		writeBundle(options, bundle) {
+			if (options.dir === undefined) throw new Error("The build has no output folder");
+			removeStaleFiles({ folder: options.dir, built: new Set(Object.keys(bundle)) });
+			const stamp = path.join(options.dir, BUILD_STAMP_FILE);
+			writeFileSync(`${stamp}.next`, String(Date.now()));
+			renameSync(`${stamp}.next`, stamp);
+		},
+	};
+}
+
+/**
+ * Removes each file in the output folder that is neither among the files just built, by their
+ * path in it (`assets/popup-3f2a.js`), nor the build's stamp. Folders left empty stay.
+ */
+function removeStaleFiles(output: { folder: string; built: Set<string> }): void {
+	const files = readdirSync(output.folder, { recursive: true, withFileTypes: true });
+	const stale = filter(files, (file) => {
+		if (!file.isFile()) return false;
+		const relative = path.relative(output.folder, path.join(file.parentPath, file.name));
+		const name = relative.split(path.sep).join("/");
+		return !output.built.has(name) && name !== BUILD_STAMP_FILE;
+	});
+	for (const file of stale) rmSync(path.join(file.parentPath, file.name));
 }
 
 /** The icon sizes Chrome asks for, each a PNG in icons/. */

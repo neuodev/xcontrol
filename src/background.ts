@@ -1,6 +1,5 @@
 import { redirectReelsAndVideos } from "@/facebook/redirect";
 import { reloadOnRebuild } from "@/reload";
-import { RELOAD_PORT } from "@/watch";
 import { redirectShorts } from "@/youtube/redirect";
 
 /**
@@ -15,5 +14,5 @@ redirectShorts();
 redirectReelsAndVideos();
 
 // A build of `pnpm dev` reloads itself each time the watcher rebuilds it (reload.ts); the
-// copy `pnpm build` makes never listens.
-if (import.meta.env.WATCHED) reloadOnRebuild(RELOAD_PORT);
+// copy `pnpm build` makes never checks.
+if (import.meta.env.WATCHED) void reloadOnRebuild();

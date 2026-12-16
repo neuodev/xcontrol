@@ -1,25 +1,47 @@
-import { RELOAD_MESSAGE } from "@/watch";
+import { safe } from "xerror-js";
 
-/** How long to wait before trying again, in milliseconds, once the watcher is gone or not up. */
-const RETRY_AFTER_MS = 3_000;
+import { BUILD_STAMP_FILE } from "@/watch";
+
+/**
+ * How often the service worker reads the build's stamp, in milliseconds: a change shows within
+ * a second of its build, and reading a small file of its own costs nothing.
+ */
+const CHECK_EVERY_MS = 1_000;
 
 /**
  * Reloads the extension whenever `pnpm dev` has rebuilt it, so a change shows in Chrome without
- * pressing reload on its card. The watcher says "reload" over a WebSocket on localhost after
- * each build (vite.config.ts, `reloader`); the service worker listens and reloads the whole
- * extension, popup included. An open WebSocket also keeps the service worker awake (Chrome
- * 116+), so it never misses one.
+ * pressing reload on its card. Each build writes a new stamp into `dist` once all its files
+ * are there (vite.config.ts, `stamped`); the service worker reads it from the extension's own
+ * files every second and reloads the whole extension, popup included, when it changes.
  *
- * When the watcher is not running, the connection fails and is tried again every few seconds,
- * quietly: the extension works as usual meanwhile. Only a build of `pnpm dev` calls this
- * (background.ts).
+ * It never reaches the network: the stamp is a file of the extension itself, always present,
+ * so reading it never fails and Chrome never logs an error, whether the watcher runs or not.
+ * Only a build of `pnpm dev` calls this (background.ts).
  */
-export function reloadOnRebuild(port: number): void {
-	const socket = new WebSocket(`ws://127.0.0.1:${port}`);
-	socket.addEventListener("message", (event) => {
-		if (event.data === RELOAD_MESSAGE) chrome.runtime.reload();
-	});
-	socket.addEventListener("close", () => {
-		setTimeout(() => reloadOnRebuild(port), RETRY_AFTER_MS);
-	});
+export async function reloadOnRebuild(): Promise<void> {
+	const loadedStamp = await readBuildStamp();
+	setInterval(() => void reloadIfRebuilt(loadedStamp), CHECK_EVERY_MS);
+}
+
+/**
+ * Reloads the extension if the build's stamp is no longer the one it loaded with; a stamp that
+ * can't be read is no change.
+ */
+async function reloadIfRebuilt(loadedStamp: string | null): Promise<void> {
+	// Calling an extension API keeps the service worker awake (Chrome 110+), so it never sleeps
+	// through a rebuild; this one only reads the platform, and does nothing else.
+	await chrome.runtime.getPlatformInfo();
+	const stamp = await readBuildStamp();
+	if (stamp === null || stamp === loadedStamp) return;
+	chrome.runtime.reload();
+}
+
+/** The stamp of the build in `dist`, read fresh from the extension's own files, or `null`. */
+async function readBuildStamp(): Promise<string | null> {
+	const url = chrome.runtime.getURL(BUILD_STAMP_FILE);
+	const response = await safe(fetch(url, { cache: "no-store" }));
+	if (response.isErr() || !response.unwrap().ok) return null;
+	const stamp = await safe(response.unwrap().text());
+	if (stamp.isErr()) return null;
+	return stamp.unwrap();
 }

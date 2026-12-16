@@ -100,13 +100,14 @@ by Vite; `scripts/` (`@xcontrol/scripts`) holds the tooling around it, TypeScrip
 
 - One extension, built to `dist`: no channels, no dev copy. `manifest.json` is copied as it is,
   its `version` the one place the version is written; bump it in every change you share.
-- Hot reload: `pnpm dev` (`vite build --watch`) builds the same `dist`, and while it watches,
-  Vite's `reloader` plugin serves a WebSocket on 127.0.0.1 at `RELOAD_PORT` and says "reload"
-  after each build. The service worker listens (`src/reload.ts`) and calls
-  `chrome.runtime.reload()`, so a change shows without pressing reload on its card.
-- Only a watched build listens: `reloader` writes `import.meta.env.WATCHED` into the build,
-  and `src/background.ts` starts `src/reload.ts` only when it is true, so `pnpm build`, the
-  copy a friend loads, never tries to reach localhost.
+- Hot reload: `pnpm dev` (`vite build --watch`) builds the same `dist`; each build, once
+  written, writes a new stamp to `dist/build.txt` (Vite's `stamped` plugin). The service worker
+  reads it from its own files every second (`src/reload.ts`) and calls `chrome.runtime.reload()`
+  when it changes, so a change shows without pressing reload on its card. Never the network:
+  a failed connection is an error Chrome shows on the extension's card.
+- Only a watched build checks: `watched` writes `import.meta.env.WATCHED` into the build, and
+  `src/background.ts` starts `src/reload.ts` only when it is true, so `pnpm build`, the copy a
+  friend loads, never does.
 - Releases: `pnpm release` (`scripts/src/release.ts`) publishes `main` as pushed on GitHub as
   `v<version>`, with notes from the commits' subjects (so write them for users) and
   `xcontrol.zip`, built apart from `dist`. Run it only when the user asks; `--dry-run` publishes

@@ -24,8 +24,8 @@ const EXTENSION_FOLDER = "xcontrol";
 const ARCHIVE = "xcontrol.zip";
 
 /**
- * Builds the extension as `pnpm build` does (unwatched: it never reaches for the dev reload
- * server) into tmp/release/xcontrol/, then zips that folder into tmp/release/xcontrol.zip,
+ * Builds the extension as `pnpm build` does (unwatched: it never checks for a rebuild) into
+ * tmp/release/xcontrol/, then zips that folder into tmp/release/xcontrol.zip,
  * starting from an empty tmp/release/ so nothing of an earlier release slips in. Returns the
  * archive's path.
  *
