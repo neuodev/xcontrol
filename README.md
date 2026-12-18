@@ -52,3 +52,5 @@ alone), and publishes the GitHub release `v<version>` with `xcontrol.zip` and no
 the `feat`, `fix` and `perf` commits since the last release. `pnpm release --dry-run` does all
 but publishing, without checking git, so the archive and `tmp/release/notes.md` can be looked
 at first.
+
+![](https://ahmedghait.com/api/visit/xcontrol)
