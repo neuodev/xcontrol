@@ -3,9 +3,9 @@ import { followSettings } from "@/settings/storage";
 
 /**
  * The script Chrome runs in every x.com page as it starts loading (manifest.json,
- * content_scripts), beside the stylesheet that hides sections of the right column
- * (x/sidebar.css). Bundled into one file of its own (vite.config.ts, `contentScripts`), as
- * Chrome can't load a module here.
+ * content_scripts), beside the stylesheets that hide sections of the right column
+ * (x/sidebar.css) and ads (x/ads.css). Bundled into one file of its own (vite.config.ts,
+ * `contentScripts`), as Chrome can't load a module here.
  */
 
 /** The attribute on <html> that shows "Today's News" (x/sidebar.css). */

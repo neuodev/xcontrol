@@ -1,7 +1,7 @@
 {
 	"manifest_version": 3,
 	"name": "Xcontrol",
-	"version": "0.11.0",
+	"version": "0.12.0",
 	"description": "Take back your time from social media: hide the endless feeds, set daily limits, and open each site on purpose, not on reflex.",
 	"icons": {
 		"16": "icons/16.png",
@@ -47,7 +47,7 @@
 		},
 		{
 			"matches": ["*://x.com/*"],
-			"css": ["x/sidebar.css"],
+			"css": ["x/sidebar.css", "x/ads.css"],
 			"js": ["x/content.js"],
 			"run_at": "document_start"
 		}

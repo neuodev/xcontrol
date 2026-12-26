@@ -124,6 +124,7 @@ const SOURCE_BY_BUILD_PATH: Record<string, string> = {
 	"facebook/notifications.css": "src/facebook/notifications.css",
 	"facebook/stories.css": "src/facebook/stories.css",
 	"x/sidebar.css": "src/x/sidebar.css",
+	"x/ads.css": "src/x/ads.css",
 };
 
 /**

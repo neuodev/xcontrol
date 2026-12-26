@@ -1,0 +1,23 @@
+/* Hides every ad X lists among its own content, injected into every x.com page before it draws
+   and copied as it is into the build, like sidebar.css. Always on: no switch turns it off. X
+   writes "Ad" in the user's language, so each ad is told by its test id or its icon.
+
+   Each rule names what it matches, taken from ad blockers' published rules (EasyList) in
+   December 2026, not yet checked against a copy of a live ad. */
+
+/* An ad among the posts: the timeline, search, a profile, the replies under a post. X wraps an
+   ad's whole post in `placementTracking`, where an ordinary post may only hold one inside it.
+   What goes is the content of the ad's place in the list, not the place itself
+   (`cellInnerDiv`), which X measures to lay out the posts after it: it shrinks to nothing. */
+[data-testid="cellInnerDiv"] > div:has([data-testid="placementTracking"] article),
+/* A promoted account, trend, or banner over Explore: told by the end of the outline of the
+   "promoted" icon, an arrow in a box, the same in every language. */
+:is([data-testid="UserCell"], [data-testid="trend"], [data-testid="eventHero"]):has(
+	path[d$="10H8.996V8h7v7z"]
+),
+/* The ad X places in "Who to follow". */
+[data-testid="whoToFollowSspAd"] {
+	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before X's own styles,
+	   so without it X's rules for the same elements would show them again. */
+	display: none !important;
+}
