@@ -1,4 +1,5 @@
 import { useSettings } from "@/hooks/optimistic/settings";
+import { X } from "@/popup/x";
 import { YouTube } from "@/popup/youtube";
 import { Logo } from "@/ui/logo";
 import { Spinner } from "@/ui/spinner";
@@ -15,6 +16,11 @@ import { Toasts } from "@/ui/toast";
  *   │ Grayscale thumbnails             (○●) │
  *   │ Experimental. Every thumbnail grey…   │
  *   └───────────────────────────────────────┘
+ *   X
+ *   ┌───────────────────────────────────────┐
+ *   │ Show today's news                (●○) │
+ *   │ The news stories beside the timeline. │
+ *   └───────────────────────────────────────┘
  */
 export function App() {
 	const settings = useSettings();
@@ -22,6 +28,7 @@ export function App() {
 		<main className="flex w-90 flex-col gap-4 p-4">
 			<Header saving={settings.saving} />
 			<YouTube settings={settings.current} onSave={settings.save} />
+			<X settings={settings.current} onSave={settings.save} />
 			<Toasts />
 		</main>
 	);

@@ -37,3 +37,14 @@ export function watchSettings(onChange: (settings: Settings) => void): () => voi
 	chrome.storage.sync.onChanged.addListener(listener);
 	return () => chrome.storage.sync.onChanged.removeListener(listener);
 }
+
+/**
+ * Hands the settings to `apply` now, then again each time they change, from the popup, so a
+ * switch shows at once on every open tab of a site. It watches before it loads, so a change
+ * saved while loading is not missed. For a site's script, which follows them as long as its
+ * page is open.
+ */
+export async function followSettings(apply: (settings: Settings) => void): Promise<void> {
+	watchSettings(apply);
+	apply(await loadSettings());
+}

@@ -1,5 +1,5 @@
 import type { Settings } from "@/settings/schema";
-import { loadSettings, watchSettings } from "@/settings/storage";
+import { followSettings } from "@/settings/storage";
 import { hideShortsChips } from "@/youtube/chips";
 import { blockHoverPreviews, PREVIEWS_ATTRIBUTE } from "@/youtube/previews";
 import { openVideosInTheater } from "@/youtube/theater";
@@ -28,16 +28,6 @@ function applySettings(settings: Settings): void {
 	root.toggleAttribute(PREVIEWS_ATTRIBUTE, settings.youtube.previews);
 }
 
-/**
- * Applies the settings now, then again each time they change, from the popup, so a switch
- * shows at once on every open YouTube tab. It watches before it loads, so a change saved
- * while loading is not missed.
- */
-async function followSettings(): Promise<void> {
-	watchSettings(applySettings);
-	applySettings(await loadSettings());
-}
-
 // The search's Shorts filter chip has nothing a stylesheet can match, so it is found here.
 hideShortsChips();
 // Every video opens in theater mode, with no recommendations beside it.
@@ -45,4 +35,5 @@ openVideosInTheater();
 // Hovering a thumbnail plays no preview, unless the user turned previews on. Added as the
 // page starts, so it listens before any of YouTube's own code does.
 blockHoverPreviews();
-void followSettings();
+// A switch turned in the popup shows at once on every open YouTube tab.
+void followSettings(applySettings);

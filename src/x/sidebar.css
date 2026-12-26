@@ -1,0 +1,29 @@
+/* Hides the sections of X's right column that pull the user away: "Today's News", "What's
+   happening" and "Who to follow". Each one is hidden until the user turns its switch on in the
+   popup: the script (x/content.ts) then sets its attribute on <html>. Hidden before the page
+   draws, so a section never flashes in. Injected into every x.com page and copied as it is into
+   the build (vite.config.ts, `packaged`): X's markup, not ours, so no Tailwind here.
+
+   X's class names are generated and its labels are in the user's language, so each rule matches
+   by test id, structure or link, inside the right column only: Explore's own trends stay. Each
+   rule names what it matches, taken from other extensions' published rules in December 2026,
+   not yet checked against a copy of the live page. */
+
+/* "Today's News": the box around the list of stories, which has a test id of its own. */
+html:not([data-xcontrol-news])
+	[data-testid="sidebarColumn"]
+	div:has(> [data-testid="news_sidebar"]),
+/* "What's happening": the box around the column's one labelled timeline. It is matched by that
+   timeline, not by the trends in it, as they load after it. */
+	html:not([data-xcontrol-trends])
+	[data-testid="sidebarColumn"]
+	div:has(> section > div[aria-label] > div),
+/* "Who to follow", or "You might like" on a profile: the box around the suggested accounts,
+   told by its "Show more" link. "Relevant people", beside a post, has no such link and stays. */
+	html:not([data-xcontrol-suggestions])
+	[data-testid="sidebarColumn"]
+	div:has(> div > aside a[href*="/i/connect_people"]) {
+	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before X's own styles,
+	   so without it X's rules for the same elements would show them again. */
+	display: none !important;
+}

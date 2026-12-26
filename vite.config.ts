@@ -123,6 +123,7 @@ const SOURCE_BY_BUILD_PATH: Record<string, string> = {
 	"facebook/ads.css": "src/facebook/ads.css",
 	"facebook/notifications.css": "src/facebook/notifications.css",
 	"facebook/stories.css": "src/facebook/stories.css",
+	"x/sidebar.css": "src/x/sidebar.css",
 };
 
 /**
@@ -134,6 +135,7 @@ const CONTENT_SCRIPT_BY_BUILD_PATH: Record<string, string> = {
 	"youtube/content.js": "src/youtube/content.ts",
 	"facebook/content.js": "src/facebook/content.ts",
 	"facebook/autoplay.js": "src/facebook/autoplay.ts",
+	"x/content.js": "src/x/content.ts",
 };
 
 /**
