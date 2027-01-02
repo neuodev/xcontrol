@@ -2,7 +2,7 @@ import { SettingRow, SettingSkeleton } from "@/popup/setting";
 import { Site } from "@/popup/site";
 import type { Settings } from "@/settings/schema";
 
-/** YouTube's settings, each turned on or off by a switch: `grayscale`, `previews`. */
+/** YouTube's settings, each turned on or off by a switch: `hideThumbnails`, for one. */
 type YouTubeSetting = keyof Settings["youtube"];
 
 /**
@@ -13,6 +13,9 @@ type YouTubeSetting = keyof Settings["youtube"];
  *   ┌───────────────────────────────────────┐
  *   │ Grayscale thumbnails             (●○) │
  *   │ Experimental. Every thumbnail grey…   │
+ *   ├───────────────────────────────────────┤
+ *   │ Hide thumbnails                  (●○) │
+ *   │ On the home page, each video shows…   │
  *   ├───────────────────────────────────────┤
  *   │ Play previews on hover           (●○) │
  *   │ A video's preview plays as you rest…  │
@@ -30,14 +33,21 @@ export function YouTube({
 	return (
 		<Site name="YouTube">
 			<YouTubeRow
-				setting="grayscale"
+				setting="grayscaleThumbnails"
 				title="Grayscale thumbnails"
 				description="Experimental. Every thumbnail shows in grey, so fewer of them catch your eye."
 				settings={settings}
 				onSave={onSave}
 			/>
 			<YouTubeRow
-				setting="previews"
+				setting="hideThumbnails"
+				title="Hide thumbnails"
+				description="On the home page, each video shows only its title and channel."
+				settings={settings}
+				onSave={onSave}
+			/>
+			<YouTubeRow
+				setting="playPreviewsOnHover"
 				title="Play previews on hover"
 				description="A video's preview plays as you rest the pointer on its thumbnail."
 				settings={settings}

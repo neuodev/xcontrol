@@ -4,8 +4,8 @@ import { readSettings } from "@/settings/schema";
 
 /** The settings of a fresh install: every switch at its default, off. */
 const DEFAULTS = {
-	youtube: { grayscale: false, previews: false },
-	x: { news: false, trends: false, suggestions: false },
+	youtube: { grayscaleThumbnails: false, hideThumbnails: false, playPreviewsOnHover: false },
+	x: { showTodaysNews: false, showWhatsHappening: false, showWhoToFollow: false },
 };
 
 describe("readSettings", () => {
@@ -17,31 +17,46 @@ describe("readSettings", () => {
 
 	it("reads what is saved", () => {
 		const saved = {
-			youtube: { grayscale: true, previews: true },
-			x: { news: true, trends: true, suggestions: true },
+			youtube: { grayscaleThumbnails: true, hideThumbnails: true, playPreviewsOnHover: true },
+			x: { showTodaysNews: true, showWhatsHappening: true, showWhoToFollow: true },
 		};
 		expect(readSettings(saved)).toEqual(saved);
 	});
 
 	it("reads settings saved before one existed, that one at its default", () => {
-		expect(readSettings({ youtube: { grayscale: true }, x: { trends: true } })).toEqual({
-			youtube: { grayscale: true, previews: false },
-			x: { news: false, trends: true, suggestions: false },
+		expect(
+			readSettings({ youtube: { grayscaleThumbnails: true }, x: { showWhatsHappening: true } }),
+		).toEqual({
+			youtube: { grayscaleThumbnails: true, hideThumbnails: false, playPreviewsOnHover: false },
+			x: { showTodaysNews: false, showWhatsHappening: true, showWhoToFollow: false },
 		});
 	});
 
 	it("keeps settings saved before a site existed, that site at its defaults", () => {
-		expect(readSettings({ youtube: { grayscale: true, previews: true } })).toEqual({
-			youtube: { grayscale: true, previews: true },
+		expect(
+			readSettings({ youtube: { grayscaleThumbnails: true, playPreviewsOnHover: true } }),
+		).toEqual({
+			youtube: { grayscaleThumbnails: true, hideThumbnails: false, playPreviewsOnHover: true },
 			x: DEFAULTS.x,
+		});
+	});
+
+	it("keeps settings saved under their old names", () => {
+		const saved = {
+			youtube: { grayscale: true, previews: false },
+			x: { news: false, trends: true, suggestions: true },
+		};
+		expect(readSettings(saved)).toEqual({
+			youtube: { grayscaleThumbnails: true, hideThumbnails: false, playPreviewsOnHover: false },
+			x: { showTodaysNews: false, showWhatsHappening: true, showWhoToFollow: true },
 		});
 	});
 
 	it("reads what no longer fits the schema as the defaults", () => {
 		expect(readSettings("garbage")).toEqual(DEFAULTS);
-		expect(readSettings({ youtube: { grayscale: "on" } })).toEqual(DEFAULTS);
-		expect(readSettings({ youtube: { grayscale: true, autoplay: false } })).toEqual(DEFAULTS);
-		expect(readSettings({ x: { trends: "on" } })).toEqual(DEFAULTS);
+		expect(readSettings({ youtube: { hideThumbnails: "on" } })).toEqual(DEFAULTS);
+		expect(readSettings({ youtube: { hideThumbnails: true, autoplay: false } })).toEqual(DEFAULTS);
+		expect(readSettings({ x: { showWhatsHappening: "on" } })).toEqual(DEFAULTS);
 		expect(readSettings({ tiktok: {} })).toEqual(DEFAULTS);
 	});
 });

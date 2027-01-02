@@ -21,13 +21,14 @@ const SUGGESTIONS_ATTRIBUTE = "data-xcontrol-suggestions";
  * Applies the user's X settings to the page, each as an attribute on <html>: a section shows
  * while its attribute is there, and is hidden while it is not.
  *
- *   { x: { news: false, trends: true, suggestions: false } } → <html data-xcontrol-trends>
+ *   { x: { showTodaysNews: false, showWhatsHappening: true, showWhoToFollow: false } }
+ *     → <html data-xcontrol-trends>
  */
 function applySettings(settings: Settings): void {
 	const root = document.documentElement;
-	root.toggleAttribute(NEWS_ATTRIBUTE, settings.x.news);
-	root.toggleAttribute(TRENDS_ATTRIBUTE, settings.x.trends);
-	root.toggleAttribute(SUGGESTIONS_ATTRIBUTE, settings.x.suggestions);
+	root.toggleAttribute(NEWS_ATTRIBUTE, settings.x.showTodaysNews);
+	root.toggleAttribute(TRENDS_ATTRIBUTE, settings.x.showWhatsHappening);
+	root.toggleAttribute(SUGGESTIONS_ATTRIBUTE, settings.x.showWhoToFollow);
 }
 
 // A switch turned in the popup shows at once on every open X tab.

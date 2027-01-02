@@ -1,34 +1,69 @@
+import { isPlainObject, mapKeys } from "remeda";
 import { z } from "zod";
 
+/**
+ * The name each renamed setting has now, by the one it was saved under before, YouTube's then
+ * X's, so what the user turned on then stays on.
+ */
+const SETTING_BY_OLD_NAME = new Map([
+	["grayscale", "grayscaleThumbnails"],
+	["collapsed", "hideThumbnails"],
+	["previews", "playPreviewsOnHover"],
+	["news", "showTodaysNews"],
+	["trends", "showWhatsHappening"],
+	["suggestions", "showWhoToFollow"],
+]);
+
+/**
+ * Gives a site's saved settings the names they have now; one already under its name stays as
+ * it is, and so does anything that is not an object, left for the schema to refuse.
+ *
+ *   { grayscale: true }           → { grayscaleThumbnails: true }
+ *   { grayscaleThumbnails: true } → { grayscaleThumbnails: true }
+ */
+function renameOldSettings(saved: unknown): unknown {
+	if (!isPlainObject(saved)) return saved;
+	return mapKeys(saved, (name) => SETTING_BY_OLD_NAME.get(name) ?? name);
+}
+
 /** What Xcontrol changes on YouTube, each a switch the user turns on or off in the popup. */
-const YouTubeSettingsSchema = z.strictObject({
-	/** Whether every thumbnail shows in grey rather than colour: experimental, so off until on. */
-	grayscale: z.boolean().default(false),
-	/** Whether a video's preview plays as the pointer rests on its thumbnail: off until on. */
-	previews: z.boolean().default(false),
-});
+const YouTubeSettingsSchema = z.preprocess(
+	renameOldSettings,
+	z.strictObject({
+		/** Whether every thumbnail shows in grey rather than colour: experimental, so off until on. */
+		grayscaleThumbnails: z.boolean().default(false),
+		/** Whether the home page's videos show only their title and channel: off until on. */
+		hideThumbnails: z.boolean().default(false),
+		/** Whether a video's preview plays as the pointer rests on its thumbnail: off until on. */
+		playPreviewsOnHover: z.boolean().default(false),
+	}),
+);
 
 /**
  * Which sections of X's right column show, each a switch the user turns on or off in the
  * popup: every one is hidden until its switch is on.
  */
-const XSettingsSchema = z.strictObject({
-	/** Whether "Today's News" shows, X's list of news stories. */
-	news: z.boolean().default(false),
-	/** Whether "What's happening" shows, X's list of trending topics. */
-	trends: z.boolean().default(false),
-	/** Whether "Who to follow" shows, the accounts X suggests. */
-	suggestions: z.boolean().default(false),
-});
+const XSettingsSchema = z.preprocess(
+	renameOldSettings,
+	z.strictObject({
+		/** Whether "Today's News" shows, X's list of news stories. */
+		showTodaysNews: z.boolean().default(false),
+		/** Whether "What's happening" shows, X's list of trending topics. */
+		showWhatsHappening: z.boolean().default(false),
+		/** Whether "Who to follow" shows, the accounts X suggests. */
+		showWhoToFollow: z.boolean().default(false),
+	}),
+);
 
 /**
  * The user's settings, as stored, by site. A setting never saved reads as its default, so
  * nothing saved yet (a fresh install), and settings saved before a new one or a new site
- * existed, both parse; anything else (an unknown key, a wrong type) does not. For YouTube's:
+ * existed, both parse, as do settings saved under their old names; anything else (an unknown
+ * key, a wrong type) does not. For YouTube's:
  *
- *   undefined                        → { youtube: { grayscale: false, previews: false }, … }
- *   { youtube: { grayscale: true } }  → { youtube: { grayscale: true, previews: false }, … }
- *   { youtube: { grayscale: "on" } }  → fails
+ *   undefined                             → { youtube: { hideThumbnails: false, … }, … }
+ *   { youtube: { hideThumbnails: true } }  → { youtube: { hideThumbnails: true, … }, … }
+ *   { youtube: { hideThumbnails: "on" } }  → fails
  */
 export const SettingsSchema = z
 	.strictObject({
@@ -44,9 +79,10 @@ export type Settings = z.infer<typeof SettingsSchema>;
  * nothing is saved, and when what is saved no longer fits the schema, so a broken or outdated
  * copy never leaves a site unhandled; the next save replaces it. For X's:
  *
- *   undefined                → { x: { news: false, trends: false, suggestions: false }, … }
- *   { x: { trends: true } }  → { x: { news: false, trends: true, suggestions: false }, … }
- *   "garbage"                → { x: { news: false, trends: false, suggestions: false }, … }
+ *   undefined                            → { x: { showWhoToFollow: false, … }, … }
+ *   { x: { showWhoToFollow: true } }     → { x: { showWhoToFollow: true, … }, … }
+ *   { x: { suggestions: true } }, as old → { x: { showWhoToFollow: true, … }, … }
+ *   "garbage"                            → { x: { showWhoToFollow: false, … }, … }
  */
 export function readSettings(stored: unknown): Settings {
 	const parsed = SettingsSchema.safeParse(stored);

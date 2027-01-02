@@ -15,7 +15,7 @@ import { toastFailure } from "@/ui/toast";
  *
  * They also follow changes saved elsewhere (another popup, another Chrome) as they come.
  *
- *   save({ youtube: { grayscale: true } }) → the switch shows on at once, then stays on
+ *   save({ youtube: { hideThumbnails: true, … }, … }) → the switch shows on at once, then stays on
  */
 export function useSettings() {
 	const [settings, setSettings] = useState<Settings | null>(null);

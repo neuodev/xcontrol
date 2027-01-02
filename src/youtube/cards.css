@@ -1,0 +1,32 @@
+/* Collapses each video's card on YouTube's home page to its title and its channel, while the
+   user hides thumbnails: the script (youtube/content.ts) sets `data-xcontrol-hide-thumbnails` on
+   <html> then, and removes it when they show them again. The card's menu (⋮) stays, as "Not
+   interested" is there. Injected into every youtube.com page and copied as it is into the
+   build, like shorts.css.
+
+   Each rule names what it matches, as found in a copy of the home page of January 2027. */
+html[data-xcontrol-hide-thumbnails]
+	ytd-browse[page-subtype="home"]
+	yt-lockup-view-model
+	:is(
+		/* The thumbnail, and all that lies over it: the video's length, its progress. */
+		.ytLockupViewModelContentImage,
+		/* The channel's picture, beside the title; an ad's has a name of its own. */
+		.ytLockupMetadataViewModelAvatar,
+		.ytwFeedAdMetadataViewModelHostAvatarStyleStandard,
+		/* The views and the date: the line under the title reads "channel · views · date", so all
+		   from its first dot on. The channel, and its "verified" tick, come before it. */
+		.ytContentMetadataViewModelDelimiter,
+		.ytContentMetadataViewModelDelimiter ~ *,
+		/* Any line after the channel's: a badge, such as "Fundraiser". */
+		.ytContentMetadataViewModelMetadataRow ~ .ytContentMetadataViewModelMetadataRow,
+		/* An ad's buttons ("Watch", "Learn more"). Its "Sponsored" label stays, to tell it by. */
+		.ytLockupAttachmentsViewModelHost
+	),
+/* The preview that plays over a thumbnail on hover, which has no thumbnail to lie over. */
+html[data-xcontrol-hide-thumbnails]:has(ytd-browse[page-subtype="home"]:not([hidden]))
+ytd-video-preview {
+	/* biome-ignore lint/complexity/noImportantStyles: Chrome injects this before YouTube's own
+	   styles, so without it YouTube's rules for the same elements would show them again. */
+	display: none !important;
+}

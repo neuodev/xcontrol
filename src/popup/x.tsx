@@ -2,7 +2,7 @@ import { SettingRow, SettingSkeleton } from "@/popup/setting";
 import { Site } from "@/popup/site";
 import type { Settings } from "@/settings/schema";
 
-/** X's settings, each turned on or off by a switch: `news`, `trends`, `suggestions`. */
+/** X's settings, each turned on or off by a switch: `showTodaysNews`, for one. */
 type XSetting = keyof Settings["x"];
 
 /**
@@ -34,21 +34,21 @@ export function X({
 	return (
 		<Site name="X">
 			<XRow
-				setting="news"
+				setting="showTodaysNews"
 				title="Show today's news"
 				description="The news stories beside the timeline."
 				settings={settings}
 				onSave={onSave}
 			/>
 			<XRow
-				setting="trends"
+				setting="showWhatsHappening"
 				title="Show what's happening"
 				description="The trending topics beside the timeline."
 				settings={settings}
 				onSave={onSave}
 			/>
 			<XRow
-				setting="suggestions"
+				setting="showWhoToFollow"
 				title="Show who to follow"
 				description="The accounts X suggests beside the timeline."
 				settings={settings}
