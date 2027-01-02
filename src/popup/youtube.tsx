@@ -15,7 +15,7 @@ type YouTubeSetting = keyof Settings["youtube"];
  *   │ Experimental. Every thumbnail grey…   │
  *   ├───────────────────────────────────────┤
  *   │ Hide thumbnails                  (●○) │
- *   │ On the home page, each video shows…   │
+ *   │ Each video shows only its title and…  │
  *   ├───────────────────────────────────────┤
  *   │ Play previews on hover           (●○) │
  *   │ A video's preview plays as you rest…  │
@@ -42,7 +42,7 @@ export function YouTube({
 			<YouTubeRow
 				setting="hideThumbnails"
 				title="Hide thumbnails"
-				description="On the home page, each video shows only its title and channel."
+				description="Each video shows only its title and channel, wherever YouTube lists it."
 				settings={settings}
 				onSave={onSave}
 			/>

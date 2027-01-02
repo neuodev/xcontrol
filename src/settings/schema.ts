@@ -32,7 +32,7 @@ const YouTubeSettingsSchema = z.preprocess(
 	z.strictObject({
 		/** Whether every thumbnail shows in grey rather than colour: experimental, so off until on. */
 		grayscaleThumbnails: z.boolean().default(false),
-		/** Whether the home page's videos show only their title and channel: off until on. */
+		/** Whether videos show only their title and channel, wherever listed: off until on. */
 		hideThumbnails: z.boolean().default(false),
 		/** Whether a video's preview plays as the pointer rests on its thumbnail: off until on. */
 		playPreviewsOnHover: z.boolean().default(false),

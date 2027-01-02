@@ -20,7 +20,7 @@ const HIDE_THUMBNAILS_ATTRIBUTE = "data-xcontrol-hide-thumbnails";
 /**
  * Applies the user's YouTube settings to the page, each as an attribute on <html>:
  * - grey thumbnails while `grayscaleThumbnails` is on;
- * - the home page's video cards down to title and channel while `hideThumbnails` is on;
+ * - every video's card down to title and channel while `hideThumbnails` is on;
  * - previews playing on hover while `playPreviewsOnHover` is on, and blocked while it is off.
  *
  *   { youtube: { grayscaleThumbnails: true, hideThumbnails: false, playPreviewsOnHover: false } }
